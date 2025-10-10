@@ -1,0 +1,52 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: >
+  Creates the AWSCloudFormationStackSetExecutionRole in target accounts
+  so that the central account StackSets can deploy resources.
+
+Parameters:
+  CentralAccountId:
+    Type: String
+    Description: The central account ID that owns the StackSet
+    Default: "785054117344"   # your central account
+
+Resources:
+  StackSetExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: AWSCloudFormationStackSetExecutionRole
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              AWS: !Sub arn:aws:iam::${CentralAccountId}:root
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: StackSetExecutionPolicy
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - "administrator"
+                  - "cloudformation:*"
+                  - "s3:*"
+                  - "iam:PassRole"
+                  - "lambda:*"
+                  - "sts:AssumeRole"
+                  - "logs:*"
+                  - "events:*"
+                  - "states:*"
+                  - "apigateway:*"
+                  - "dynamodb:*"
+                  - "kms:*"
+                  - "ssm:GetParameter"
+                  - "ssm:GetParameters"
+                  - "ssm:PutParameter"
+                  - "cloudwatch:*"
+                Resource: "*"
+
+Outputs:
+  ExecutionRoleArn:
+    Description: ARN of the created execution role
+    Value: !GetAtt StackSetExecutionRole.Arn
